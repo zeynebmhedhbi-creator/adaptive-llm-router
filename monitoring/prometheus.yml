@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: "adaptive-llm-router-backend"
+    static_configs:
+      # Le backend tourne en local (uvicorn), PAS dans un conteneur Docker.
+      # "host.docker.internal" permet à Prometheus (dans Docker) d'atteindre
+      # ta machine hôte. Voir docker-compose.yml (extra_hosts) pour que ça
+      # marche aussi sous Linux.
+      - targets: ["host.docker.internal:8000"]
+    metrics_path: /metrics

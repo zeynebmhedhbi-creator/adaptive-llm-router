@@ -1,0 +1,29 @@
+# --- Secrets ---
+.env
+.env.local
+*.env
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.chroma/
+
+# --- Node / dashboard ---
+node_modules/
+dist/
+dashboard/dist/
+
+# --- OS / editors ---
+.DS_Store
+.vscode/
+.idea/
+# Fichiers de tests contenant des credentials / tokens
+backend/test_hf.py
+backend/test_hf_sdk.py
+backend/test_req.py
+
+# Notebook expérimental contenant potentiellement des secrets
+vllm/preuve_vllm_colab.ipynb

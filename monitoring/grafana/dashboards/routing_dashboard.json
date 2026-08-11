@@ -1,0 +1,152 @@
+{
+  "uid": "routing",
+  "title": "Routage adaptatif vLLM",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "30s",
+  "templating": {
+    "list": [
+      {
+        "name": "provider",
+        "type": "query",
+        "label": "Fournisseur",
+        "query": {
+          "query": "label_values(routing_errors_total, provider)",
+          "refId": "provider-values"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Latence de routage par modèle (P50 / P95)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(routing_latency_seconds_bucket{provider=~\"$provider\"}[5m])) by (le, model))",
+          "legendFormat": "{{model}} (P95)"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(routing_latency_seconds_bucket{provider=~\"$provider\"}[5m])) by (le, model))",
+          "legendFormat": "{{model}} (P50)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Requêtes routées par modèle (throughput)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(rate(routing_requests_total{provider=~\"$provider\"}[1m])) by (model)",
+          "legendFormat": "{{model}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Coût cumulé estimé par modèle",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(routing_estimated_cost_total{provider=~\"$provider\"}) by (model)",
+          "legendFormat": "{{model}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Répartition des requêtes par objectif métier",
+      "type": "piechart",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(routing_requests_total{provider=~\"$provider\"}) by (business_goal)",
+          "legendFormat": "{{business_goal}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Taux d'erreur par modèle",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "expr": "sum(rate(routing_errors_total{provider=~\"$provider\"}[5m])) by (model, error_type)",
+          "legendFormat": "{{model}} / {{error_type}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Qualité estimée moyenne par modèle",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "expr": "sum(rate(routing_quality_estimate_sum{provider=~\"$provider\"}[5m])) by (model) / sum(rate(routing_quality_estimate_count{provider=~\"$provider\"}[5m])) by (model)",
+          "legendFormat": "{{model}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Débit de tokens par modèle",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "targets": [
+        {
+          "expr": "sum(rate(routing_tokens_total{provider=~\"$provider\"}[1m])) by (model)",
+          "legendFormat": "{{model}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Récapitulatif par modèle (fenêtre 5m)",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "targets": [
+        {
+          "expr": "sum(rate(routing_requests_total{provider=~\"$provider\"}[5m])) by (model)",
+          "legendFormat": "req/s",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "expr": "sum(rate(routing_errors_total{provider=~\"$provider\"}[5m])) by (model)",
+          "legendFormat": "err/s",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(routing_latency_seconds_bucket{provider=~\"$provider\"}[5m])) by (le, model))",
+          "legendFormat": "p95_latency_s",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "expr": "sum(rate(routing_tokens_total{provider=~\"$provider\"}[5m])) by (model)",
+          "legendFormat": "tokens/s",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        { "id": "merge", "options": {} }
+      ]
+    }
+  ]
+}
